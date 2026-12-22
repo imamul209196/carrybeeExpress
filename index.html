@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CarryBee Express Ltd. — Operations &amp; City-Level Performance Dashboard</title>
+  <style>
+    :root {
+      --bg: #F1F5F9;
+      --surface: #FFFFFF;
+      --navy: #0F172A;
+      --slate: #334155;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --gold: #F5B800;
+      --gold-soft: #FEF3C7;
+      --green: #10B981;
+      --green-soft: #D1FAE5;
+      --red: #EF4444;
+      --red-soft: #FEE2E2;
+      --amber: #F59E0B;
+      --blue: #3B82F6;
+      --blue-soft: #DBEAFE;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--navy);
+      line-height: 1.4;
+    }
+    /* Top Header */
+    .topbar {
+      background: var(--navy);
+      color: #fff;
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 4px solid var(--gold);
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-badge {
+      width: 38px; height: 38px; border-radius: 8px;
+      background: var(--gold); color: var(--navy);
+      display: grid; place-items: center;
+      font-weight: 800; font-size: 18px;
+    }
+    .brand h1 { font-size: 18px; font-weight: 700; letter-spacing: 0.2px; }
+    .brand p { font-size: 12px; color: #94A3B8; }
+    .nav-tabs { display: flex; gap: 8px; align-items: center; }
+    .tab-btn {
+      background: rgba(255,255,255,0.08);
+      color: #CBD5E1;
+      border: 1px solid rgba(255,255,255,0.14);
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tab-btn.active {
+      background: var(--gold);
+      color: var(--navy);
+      border-color: var(--gold);
+    }
+    .date-pill {
+      font-size: 11px;
+      background: rgba(255,255,255,0.1);
+      padding: 6px 12px;
+      border-radius: 999px;
+      color: #E2E8F0;
+      margin-left: 10px;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      background: var(--surface);
+      padding: 12px 28px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: flex-end;
+    }
+    .filter-group { display: flex; flex-direction: column; gap: 4px; min-width: 150px; }
+    .filter-group label {
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      color: var(--muted); letter-spacing: 0.4px;
+    }
+    .filter-group select {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+      background: #F8FAFC;
+      color: var(--navy);
+    }
+    .reset-btn {
+      padding: 7px 14px;
+      border: 1px solid var(--border);
+      background: #F8FAFC;
+      color: var(--slate);
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .reset-btn:hover { background: #E2E8F0; }
+
+    /* Container */
+    .container { max-width: 1440px; margin: 0 auto; padding: 20px 28px 32px; }
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      border-top: 3px solid var(--navy);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .kpi-card.gold { border-top-color: var(--gold); }
+    .kpi-card.green { border-top-color: var(--green); }
+    .kpi-card.red { border-top-color: var(--red); }
+    .kpi-card.amber { border-top-color: var(--amber); }
+    .kpi-card.blue { border-top-color: var(--blue); }
+    .kpi-label {
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      color: var(--muted); letter-spacing: 0.4px; margin-bottom: 6px;
+    }
+    .kpi-value { font-size: 26px; font-weight: 800; color: var(--navy); }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    /* Panels & Grids */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px; }
+    .grid-1-2 { display: grid; grid-template-columns: 1fr 2fr; gap: 16px; margin-bottom: 18px; }
+    .grid-3-2 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; margin-bottom: 18px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .card-header {
+      display: flex; justify-content: space-between; align-items: baseline;
+      margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #F1F5F9;
+    }
+    .card-title { font-size: 14px; font-weight: 700; color: var(--navy); }
+    .card-sub { font-size: 11px; color: var(--muted); }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th {
+      text-align: left; padding: 8px 10px;
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      color: var(--muted); border-bottom: 2px solid var(--border);
+      background: #F8FAFC;
+    }
+    td { padding: 7px 10px; border-bottom: 1px solid #F1F5F9; }
+    tr:hover td { background: #F8FAFC; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .badge-green { background: var(--green-soft); color: #065F46; }
+    .badge-red { background: var(--red-soft); color: #991B1B; }
+    .badge-amber { background: var(--gold-soft); color: #92400E; }
+    .badge-blue { background: var(--blue-soft); color: #1E40AF; }
+
+    /* Legend */
+    .legend { display: flex; gap: 14px; font-size: 11.5px; color: var(--slate); flex-wrap: wrap; }
+    .legend-item { display: flex; align-items: center; gap: 5px; }
+    .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+    /* Donut layout */
+    .donut-wrap { display: flex; align-items: center; gap: 22px; padding: 8px 0; }
+    .donut-stats { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+    .stat-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 10px; border-radius: 6px; background: #F8FAFC;
+    }
+    .scroll-table { max-height: 310px; overflow-y: auto; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">CB</div>
+      <div>
+        <h1>CarryBee Express Ltd. — Operations Control Tower</h1>
+        <p>City-Level Performance, SLA Compliance &amp; Delivery Fleet Monitoring</p>
+      </div>
+    </div>
+    <div class="nav-tabs">
+      <button class="tab-btn active" data-page="1" onclick="switchPage(1)">1. City &amp; SLA Overview</button>
+      <button class="tab-btn" data-page="2" onclick="switchPage(2)">2. Fleet &amp; City-Change Monitor</button>
+      <span class="date-pill" id="dateRangePill">Mar 01 – Apr 21, 2026</span>
+    </div>
+  </header>
+
+  <section class="filter-bar">
+    <div class="filter-group">
+      <label for="fPickup">Pickup City</label>
+      <select id="fPickup" onchange="renderAll()"><option value="ALL">All Pickup Cities</option></select>
+    </div>
+    <div class="filter-group">
+      <label for="fDelivery">Delivery City</label>
+      <select id="fDelivery" onchange="renderAll()"><option value="ALL">All Delivery Cities</option></select>
+    </div>
+    <div class="filter-group">
+      <label for="fStatus">Final Order Status</label>
+      <select id="fStatus" onchange="renderAll()">
+        <option value="ALL">All Statuses</option>
+        <option value="Delivery">Delivery</option>
+        <option value="Return">Return</option>
+        <option value="Lost">Lost</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label for="fRoute">Route Type</label>
+      <select id="fRoute" onchange="renderAll()">
+        <option value="ALL">All Routes</option>
+        <option value="Same-City">Same-City (24h SLA)</option>
+        <option value="Outside-City">Outside-City (48h SLA)</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label for="fSla">SLA Status</label>
+      <select id="fSla" onchange="renderAll()">
+        <option value="ALL">All Orders</option>
+        <option value="0">On-Time (Within SLA)</option>
+        <option value="1">SLA Breached</option>
+      </select>
+    </div>
+    <button class="reset-btn" onclick="resetFilters()">Reset Filters</button>
+  </section>
+
+  <main class="container">
+    <!-- PAGE 1 -->
+    <div id="page1" class="page active">
+      <div class="kpi-grid" id="kpiGrid1"></div>
+
+      <div class="grid-1-2">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Order Status Mix &amp; Route SLA</span>
+            <span class="card-sub">Closed Consignments</span>
+          </div>
+          <div class="donut-wrap" id="statusDonutWrap"></div>
+          <div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid #F1F5F9;" id="routeSlaBox"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Daily Order Volume &amp; Return Ratio Trend</span>
+            <div class="legend">
+              <span class="legend-item"><span class="dot" style="background:var(--green)"></span>Delivered</span>
+              <span class="legend-item"><span class="dot" style="background:var(--red)"></span>Returned</span>
+              <span class="legend-item"><span class="dot" style="background:var(--amber)"></span>Lost</span>
+              <span class="legend-item"><span class="dot" style="background:var(--navy)"></span>Return %</span>
+            </div>
+          </div>
+          <div id="dailyTrendChart"></div>
+        </div>
+      </div>
+
+      <div class="grid-3-2">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Performance by Delivery City</span>
+            <span class="card-sub">Volume, Delivery Success Rate &amp; SLA Breach Rate</span>
+          </div>
+          <div id="cityPerfTable"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Top Pickup → Delivery Corridors</span>
+            <span class="card-sub">Highest Volume &amp; SLA Risk Routes</span>
+          </div>
+          <div class="scroll-table" id="corridorTable"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE 2 -->
+    <div id="page2" class="page">
+      <div class="kpi-grid cols-4" id="kpiGrid2"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Top 12 Delivery Men by Delivered Volume</span>
+            <span class="card-sub">With Success Rate &amp; Working Area</span>
+          </div>
+          <div id="topRidersChart"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">City Change Exceptions by Reason</span>
+            <span class="card-sub">Order Logs Audit (Hold → City Change)</span>
+          </div>
+          <div id="cityChangeReasonBox"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">High-Risk Delivery Men Watchlist</span>
+            <span class="card-sub">Tenure &gt; 30 Days &amp; Return Ratio &gt; 20% (Q5)</span>
+          </div>
+          <div class="scroll-table" id="watchlistTable"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Top 3 Delivery Men per Delivery City (Q4)</span>
+            <span class="card-sub">Ranked by Delivered Order Count</span>
+          </div>
+          <div class="scroll-table" id="cityTop3Table"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="data.js"></script>
+  <script>
+    const orders = window.CARRYBEE_ORDERS || [];
+    const deliveryMen = window.CARRYBEE_DELIVERY_MEN || [];
+    const meta = window.CARRYBEE_META || { cities: [] };
+
+    function initFilters() {
+      const pSel = document.getElementById("fPickup");
+      const dSel = document.getElementById("fDelivery");
+      meta.cities.forEach(c => {
+        pSel.add(new Option(c, c));
+        dSel.add(new Option(c, c));
+      });
+    }
+
+    function resetFilters() {
+      ["fPickup", "fDelivery", "fStatus", "fRoute", "fSla"].forEach(id => {
+        document.getElementById(id).value = "ALL";
+      });
+      renderAll();
+    }
+
+    function switchPage(num) {
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("page" + num).classList.add("active");
+      document.querySelector(`.tab-btn[data-page="${num}"]`).classList.add("active");
+    }
+
+    function getFilteredOrders() {
+      const p = document.getElementById("fPickup").value;
+      const d = document.getElementById("fDelivery").value;
+      const s = document.getElementById("fStatus").value;
+      const r = document.getElementById("fRoute").value;
+      const sla = document.getElementById("fSla").value;
+      return orders.filter(o =>
+        (p === "ALL" || o.pickup_city === p) &&
+        (d === "ALL" || o.delivery_city === d) &&
+        (s === "ALL" || o.order_status === s) &&
+        (r === "ALL" || o.route_type === r) &&
+        (sla === "ALL" || String(o.sla_breached) === sla)
+      );
+    }
+
+    function pct(n, d) { return d ? ((n / d) * 100).toFixed(2) : "0.00"; }
+
+    function renderKPIs(data) {
+      const total = data.length;
+      const deliv = data.filter(o => o.order_status === "Delivery").length;
+      const ret = data.filter(o => o.order_status === "Return").length;
+      const lost = data.filter(o => o.order_status === "Lost").length;
+      const breached = data.filter(o => o.sla_breached === 1).length;
+      const avgAging = total ? (data.reduce((a, o) => a + o.aging_hours, 0) / total).toFixed(1) : "0.0";
+
+      // Daily avg return ratio
+      const byDay = {};
+      data.forEach(o => {
+        if (!byDay[o.delivery_day]) byDay[o.delivery_day] = { tot: 0, ret: 0 };
+        byDay[o.delivery_day].tot++;
+        if (o.order_status === "Return") byDay[o.delivery_day].ret++;
+      });
+      const days = Object.values(byDay);
+      const dailyAvgRet = days.length
+        ? ((days.reduce((a, d) => a + d.ret / d.tot, 0) / days.length) * 100).toFixed(2)
+        : "0.00";
+
+      document.getElementById("kpiGrid1").innerHTML = `
+        <div class="kpi-card gold"><div class="kpi-label">Total Orders</div><div class="kpi-value">${total}</div><div class="kpi-sub">Closed consignments</div></div>
+        <div class="kpi-card green"><div class="kpi-label">Delivery Success Rate</div><div class="kpi-value">${pct(deliv, total)}%</div><div class="kpi-sub">${deliv} delivered orders</div></div>
+        <div class="kpi-card red"><div class="kpi-label">Daily Avg Return Ratio</div><div class="kpi-value">${dailyAvgRet}%</div><div class="kpi-sub">${ret} returned (${pct(ret, total)}%)</div></div>
+        <div class="kpi-card amber"><div class="kpi-label">Lost Orders</div><div class="kpi-value">${lost}</div><div class="kpi-sub">${pct(lost, total)}% of total volume</div></div>
+        <div class="kpi-card red"><div class="kpi-label">SLA Breached Orders</div><div class="kpi-value">${breached}</div><div class="kpi-sub">${pct(breached, total)}% breach rate</div></div>
+        <div class="kpi-card blue"><div class="kpi-label">Avg Transit Aging</div><div class="kpi-value">${avgAging}h</div><div class="kpi-sub">Pickup to final outcome</div></div>
+      `;
+    }
+
+    function renderDonutAndRoute(data) {
+      const total = data.length || 1;
+      const counts = {
+        Delivery: data.filter(o => o.order_status === "Delivery").length,
+        Return: data.filter(o => o.order_status === "Return").length,
+        Lost: data.filter(o => o.order_status === "Lost").length,
+      };
+      const colors = { Delivery: "#10B981", Return: "#EF4444", Lost: "#F59E0B" };
+      const r = 52, c = 2 * Math.PI * r;
+      let offset = 0;
+      let circles = "";
+      ["Delivery", "Return", "Lost"].forEach(k => {
+        const frac = counts[k] / total;
+        const dash = frac * c;
+        circles += `<circle cx="70" cy="70" r="${r}" fill="none" stroke="${colors[k]}" stroke-width="20" stroke-dasharray="${dash} ${c - dash}" stroke-dashoffset="${-offset}" transform="rotate(-90 70 70)"/>`;
+        offset += dash;
+      });
+
+      document.getElementById("statusDonutWrap").innerHTML = `
+        <svg width="140" height="140" viewBox="0 0 140 140">
+          ${circles}
+          <text x="70" y="66" text-anchor="middle" font-size="18" font-weight="800" fill="#0F172A">${data.length}</text>
+          <text x="70" y="83" text-anchor="middle" font-size="10" fill="#64748B">ORDERS</text>
+        </svg>
+        <div class="donut-stats">
+          ${["Delivery", "Return", "Lost"].map(k => `
+            <div class="stat-row">
+              <span><span class="dot" style="background:${colors[k]};margin-right:6px;"></span><strong>${k}</strong></span>
+              <span><strong>${counts[k]}</strong> <span style="color:#64748B">(${pct(counts[k], data.length)}%)</span></span>
+            </div>
+          `).join("")}
+        </div>
+      `;
+
+      const same = data.filter(o => o.route_type === "Same-City");
+      const out = data.filter(o => o.route_type === "Outside-City");
+      const sameBr = same.filter(o => o.sla_breached === 1).length;
+      const outBr = out.filter(o => o.sla_breached === 1).length;
+      document.getElementById("routeSlaBox").innerHTML = `
+        <div style="font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:6px;text-transform:uppercase;">SLA Compliance by Route Type</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12px;">
+          <div style="background:#F8FAFC;padding:8px 10px;border-radius:6px;">
+            <div style="font-weight:700;">Same-City (24h SLA)</div>
+            <div>${same.length} orders · <span style="color:var(--red);font-weight:700;">${sameBr} breached (${pct(sameBr, same.length)}%)</span></div>
+          </div>
+          <div style="background:#F8FAFC;padding:8px 10px;border-radius:6px;">
+            <div style="font-weight:700;">Outside-City (48h SLA)</div>
+            <div>${out.length} orders · <span style="color:var(--red);font-weight:700;">${outBr} breached (${pct(outBr, out.length)}%)</span></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDailyTrend(data) {
+      const byDay = {};
+      data.forEach(o => {
+        if (!byDay[o.delivery_day]) byDay[o.delivery_day] = { d: o.delivery_day, Delivery: 0, Return: 0, Lost: 0, tot: 0 };
+        byDay[o.delivery_day][o.order_status]++;
+        byDay[o.delivery_day].tot++;
+      });
+      const rows = Object.values(byDay).sort((a, b) => a.d.localeCompare(b.d));
+      if (!rows.length) { document.getElementById("dailyTrendChart").innerHTML = "<p>No data</p>"; return; }
+
+      const W = 760, H = 225, padL = 34, padR = 36, padT = 14, padB = 34;
+      const cw = W - padL - padR, ch = H - padT - padB;
+      const maxTot = Math.max(...rows.map(r => r.tot), 5);
+      const bw = Math.max(4, cw / rows.length - 2);
+
+      let bars = "";
+      let linePts = [];
+      rows.forEach((r, i) => {
+        const x = padL + i * (cw / rows.length) + 1;
+        const hD = (r.Delivery / maxTot) * ch;
+        const hR = (r.Return / maxTot) * ch;
+        const hL = (r.Lost / maxTot) * ch;
+        let y = padT + ch - hD;
+        bars += `<rect x="${x}" y="${y}" width="${bw}" height="${hD}" fill="#10B981" rx="1"/>`;
+        y -= hR;
+        bars += `<rect x="${x}" y="${y}" width="${bw}" height="${hR}" fill="#EF4444" rx="1"/>`;
+        y -= hL;
+        bars += `<rect x="${x}" y="${y}" width="${bw}" height="${hL}" fill="#F59E0B" rx="1"/>`;
+
+        const retRatio = r.tot ? r.Return / r.tot : 0;
+        const lx = x + bw / 2;
+        const ly = padT + ch - retRatio * ch;
+        linePts.push(`${lx.toFixed(1)},${ly.toFixed(1)}`);
+
+        if (i % Math.ceil(rows.length / 8) === 0) {
+          bars += `<text x="${lx}" y="${H - 10}" text-anchor="middle" font-size="9.5" fill="#64748B">${r.d.slice(5)}</text>`;
+        }
+      });
+
+      const gridLines = [0, 0.5, 1].map(f => {
+        const y = padT + ch * (1 - f);
+        return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#E2E8F0" stroke-dasharray="3,3"/>
+                <text x="${padL - 6}" y="${y + 3}" text-anchor="end" font-size="9.5" fill="#64748B">${Math.round(maxTot * f)}</text>
+                <text x="${W - padR + 6}" y="${y + 3}" text-anchor="start" font-size="9.5" fill="#64748B">${Math.round(f * 100)}%</text>`;
+      }).join("");
+
+      document.getElementById("dailyTrendChart").innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" width="100%" height="225">
+          ${gridLines}
+          ${bars}
+          <polyline fill="none" stroke="#0F172A" stroke-width="1.8" points="${linePts.join(" ")}"/>
+        </svg>
+      `;
+    }
+
+    function renderCityPerformance(data) {
+      const byCity = {};
+      data.forEach(o => {
+        if (!byCity[o.delivery_city]) byCity[o.delivery_city] = { city: o.delivery_city, tot: 0, deliv: 0, ret: 0, lost: 0, br: 0, aging: 0 };
+        const c = byCity[o.delivery_city];
+        c.tot++;
+        if (o.order_status === "Delivery") c.deliv++;
+        if (o.order_status === "Return") c.ret++;
+        if (o.order_status === "Lost") c.lost++;
+        c.br += o.sla_breached;
+        c.aging += o.aging_hours;
+      });
+      const rows = Object.values(byCity).sort((a, b) => b.tot - a.tot);
+
+      document.getElementById("cityPerfTable").innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Delivery City</th>
+              <th class="num">Orders</th>
+              <th class="num">Delivered</th>
+              <th class="num">Success %</th>
+              <th class="num">Return %</th>
+              <th class="num">SLA Breaches</th>
+              <th class="num">Breach %</th>
+              <th class="num">Avg Aging</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(c => {
+              const sr = parseFloat(pct(c.deliv, c.tot));
+              const brPct = parseFloat(pct(c.br, c.tot));
+              return `<tr>
+                <td><strong>${c.city}</strong></td>
+                <td class="num">${c.tot}</td>
+                <td class="num">${c.deliv}</td>
+                <td class="num"><span class="badge ${sr >= 70 ? "badge-green" : sr >= 62 ? "badge-amber" : "badge-red"}">${sr.toFixed(1)}%</span></td>
+                <td class="num">${pct(c.ret, c.tot)}%</td>
+                <td class="num">${c.br}</td>
+                <td class="num"><span class="badge ${brPct <= 35 ? "badge-green" : brPct <= 45 ? "badge-amber" : "badge-red"}">${brPct.toFixed(1)}%</span></td>
+                <td class="num">${(c.aging / c.tot).toFixed(1)}h</td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderCorridors(data) {
+      const map = {};
+      data.forEach(o => {
+        const key = `${o.pickup_city} → ${o.delivery_city}`;
+        if (!map[key]) map[key] = { route: key, tot: 0, deliv: 0, br: 0 };
+        map[key].tot++;
+        if (o.order_status === "Delivery") map[key].deliv++;
+        map[key].br += o.sla_breached;
+      });
+      const rows = Object.values(map).sort((a, b) => b.tot - a.tot).slice(0, 15);
+      document.getElementById("corridorTable").innerHTML = `
+        <table>
+          <thead><tr><th>Pickup → Delivery Corridor</th><th class="num">Orders</th><th class="num">Success %</th><th class="num">Breach %</th></tr></thead>
+          <tbody>
+            ${rows.map(r => `<tr>
+              <td>${r.route}</td>
+              <td class="num">${r.tot}</td>
+              <td class="num">${pct(r.deliv, r.tot)}%</td>
+              <td class="num"><span class="badge ${r.br / r.tot > 0.45 ? "badge-red" : "badge-amber"}">${pct(r.br, r.tot)}%</span></td>
+            </tr>`).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderPage2(data) {
+      const byDm = {};
+      data.forEach(o => {
+        if (!byDm[o.delivery_man_id]) {
+          byDm[o.delivery_man_id] = {
+            id: o.delivery_man_id, name: o.delivery_man_name, area: o.working_area,
+            tenure: o.tenure_days, tot: 0, deliv: 0, ret: 0, lost: 0
+          };
+        }
+        const d = byDm[o.delivery_man_id];
+        d.tot++;
+        if (o.order_status === "Delivery") d.deliv++;
+        if (o.order_status === "Return") d.ret++;
+        if (o.order_status === "Lost") d.lost++;
+      });
+      const dmList = Object.values(byDm);
+      const watchlist = dmList.filter(d => d.tenure > 30 && (d.ret / d.tot) > 0.20)
+                              .sort((a, b) => (b.ret / b.tot) - (a.ret / a.tot) || b.ret - a.ret);
+      const ccOrders = data.filter(o => o.has_city_change === 1);
+      const ccRet = ccOrders.filter(o => o.order_status === "Return").length;
+
+      document.getElementById("kpiGrid2").innerHTML = `
+        <div class="kpi-card gold"><div class="kpi-label">Active Delivery Men</div><div class="kpi-value">${dmList.length}</div><div class="kpi-sub">Out of ${deliveryMen.length} total fleet</div></div>
+        <div class="kpi-card green"><div class="kpi-label">Top Rider Delivered</div><div class="kpi-value">${dmList.length ? Math.max(...dmList.map(d => d.deliv)) : 0}</div><div class="kpi-sub">Max delivered orders per rider</div></div>
+        <div class="kpi-card red"><div class="kpi-label">High-Risk Riders (Q5)</div><div class="kpi-value">${watchlist.length}</div><div class="kpi-sub">Tenure &gt; 30d &amp; Return &gt; 20%</div></div>
+        <div class="kpi-card amber"><div class="kpi-label">City Change Cases (Q6)</div><div class="kpi-value">${ccOrders.length}</div><div class="kpi-sub">${ccRet} returned (${pct(ccRet, ccOrders.length)}%)</div></div>
+      `;
+
+      // Top 12 riders bar chart
+      const top12 = [...dmList].sort((a, b) => b.deliv - a.deliv).slice(0, 12);
+      const maxD = Math.max(...top12.map(d => d.deliv), 1);
+      document.getElementById("topRidersChart").innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          ${top12.map(d => {
+            const w = (d.deliv / maxD) * 100;
+            return `<div style="display:grid;grid-template-columns:150px 1fr 90px;align-items:center;gap:10px;font-size:12px;">
+              <div><strong>${d.name}</strong> <span style="color:#64748B">(#${d.id}, ${d.area})</span></div>
+              <div style="background:#F1F5F9;border-radius:4px;height:16px;overflow:hidden;">
+                <div style="width:${w}%;height:100%;background:linear-gradient(90deg,#0F172A,#F5B800);border-radius:4px;"></div>
+              </div>
+              <div class="num"><strong>${d.deliv}</strong> del (${pct(d.deliv, d.tot)}%)</div>
+            </div>`;
+          }).join("")}
+        </div>
+      `;
+
+      // City Change by Reason
+      const byReason = {};
+      ccOrders.forEach(o => {
+        const r = o.city_change_reason || "Unspecified";
+        if (!byReason[r]) byReason[r] = { reason: r, tot: 0, ret: 0, br: 0, aging: 0 };
+        byReason[r].tot++;
+        if (o.order_status === "Return") byReason[r].ret++;
+        byReason[r].br += o.sla_breached;
+        byReason[r].aging += o.aging_hours;
+      });
+      const rRows = Object.values(byReason).sort((a, b) => b.tot - a.tot);
+      document.getElementById("cityChangeReasonBox").innerHTML = `
+        <table>
+          <thead><tr><th>City Change Reason</th><th class="num">Cases</th><th class="num">Returned</th><th class="num">Return %</th><th class="num">SLA Breach %</th><th class="num">Avg Aging</th></tr></thead>
+          <tbody>
+            ${rRows.map(r => `<tr>
+              <td>${r.reason}</td>
+              <td class="num"><strong>${r.tot}</strong></td>
+              <td class="num">${r.ret}</td>
+              <td class="num"><span class="badge ${r.ret / r.tot > 0.25 ? "badge-red" : "badge-amber"}">${pct(r.ret, r.tot)}%</span></td>
+              <td class="num">${pct(r.br, r.tot)}%</td>
+              <td class="num">${(r.aging / r.tot).toFixed(1)}h</td>
+            </tr>`).join("")}
+          </tbody>
+        </table>
+      `;
+
+      // Watchlist Table (Q5)
+      document.getElementById("watchlistTable").innerHTML = `
+        <table>
+          <thead><tr><th>ID</th><th>Rider</th><th>Working Area</th><th class="num">Tenure (d)</th><th class="num">Orders</th><th class="num">Returned</th><th class="num">Return Ratio</th></tr></thead>
+          <tbody>
+            ${watchlist.map(d => `<tr>
+              <td>#${d.id}</td>
+              <td><strong>${d.name}</strong></td>
+              <td>${d.area}</td>
+              <td class="num">${d.tenure}</td>
+              <td class="num">${d.tot}</td>
+              <td class="num">${d.ret}</td>
+              <td class="num"><span class="badge badge-red">${pct(d.ret, d.tot)}%</span></td>
+            </tr>`).join("")}
+          </tbody>
+        </table>
+      `;
+
+      // Top 3 per delivery city (Q4)
+      const byCityDm = {};
+      data.filter(o => o.order_status === "Delivery").forEach(o => {
+        const k = `${o.delivery_city}__${o.delivery_man_id}`;
+        if (!byCityDm[k]) byCityDm[k] = { city: o.delivery_city, id: o.delivery_man_id, name: o.delivery_man_name, cnt: 0 };
+        byCityDm[k].cnt++;
+      });
+      const grouped = {};
+      Object.values(byCityDm).forEach(r => {
+        if (!grouped[r.city]) grouped[r.city] = [];
+        grouped[r.city].push(r);
+      });
+      const top3Rows = [];
+      Object.keys(grouped).sort().forEach(city => {
+        grouped[city].sort((a, b) => b.cnt - a.cnt || a.id - b.id).slice(0, 3).forEach((r, idx) => {
+          top3Rows.push({ ...r, rank: idx + 1 });
+        });
+      });
+
+      document.getElementById("cityTop3Table").innerHTML = `
+        <table>
+          <thead><tr><th>Delivery City</th><th class="num">Rank</th><th>Rider</th><th class="num">Delivered Orders</th></tr></thead>
+          <tbody>
+            ${top3Rows.map(r => `<tr>
+              <td><strong>${r.city}</strong></td>
+              <td class="num"><span class="badge ${r.rank === 1 ? "badge-amber" : "badge-blue"}">#${r.rank}</span></td>
+              <td>${r.name} (#${r.id})</td>
+              <td class="num"><strong>${r.cnt}</strong></td>
+            </tr>`).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderAll() {
+      const data = getFilteredOrders();
+      renderKPIs(data);
+      renderDonutAndRoute(data);
+      renderDailyTrend(data);
+      renderCityPerformance(data);
+      renderCorridors(data);
+      renderPage2(data);
+    }
+
+    initFilters();
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("page") === "2") switchPage(2);
+    renderAll();
+  </script>
+</body>
+</html>
